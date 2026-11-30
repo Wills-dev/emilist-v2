@@ -25,6 +25,7 @@ export interface JobListPosterDto {
   userName?: string;
   fullName?: string;
   profileImage?: string;
+  displayImage?: string;
   level?: string;
 }
 

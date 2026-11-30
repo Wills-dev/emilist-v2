@@ -37,7 +37,7 @@ const OrderCard = ({
               />
             )}
           </div>
-          <div className="w-full flex-1 space-y-2">
+          <div className="min-w-0 w-full flex-1 space-y-2">
             <div className="flex w-full justify-between max-lg:flex-col lg:items-center">
               <p className="font-exo font-semibold max-sm:text-sm">
                 Order #{displayOrderValue(order._id)}
@@ -53,7 +53,7 @@ const OrderCard = ({
               <OrderInfoWrapper order={order} />
             </div>
             {primaryProduct && (
-              <div className="hidden justify-between gap-4 lg:flex lg:items-center">
+              <div className="hidden flex-wrap justify-between gap-4 lg:flex lg:items-center">
                 <MerchantsInfo product={primaryProduct} />
                 <OrderCardActionBtns order={order} />
               </div>

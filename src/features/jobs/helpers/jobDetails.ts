@@ -160,7 +160,7 @@ export const mapJobDetails = (job: JobDetailsDto): JobDetailsViewModel => {
     ownerUsername: poster?.userName,
     ownerBio: poster?.bio,
     ownerName,
-    ownerImage: poster?.profileImage?.trim() || "",
+    ownerImage: poster?.displayImage?.trim() || poster?.profileImage?.trim() || "",
     ownerRating: Math.max(0, toNumber(job.posterRating?.averageRating)),
     ownerReviewCount: Math.max(0, toNumber(job.posterRating?.totalReviews)),
     urgency: urgencyLabels[job.jobUrgency] || job.jobUrgency,
