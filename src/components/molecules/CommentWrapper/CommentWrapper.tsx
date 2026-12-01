@@ -22,6 +22,8 @@ const CommentWrapper = ({
   canAddComment = true,
   sectionVariant = "primary",
   isLoading = false,
+  canRateHelpfulness = true,
+  emptyDescription = "Be the first to share your experience with this material.",
 }: {
   variant: "small" | "large";
   link?: string;
@@ -39,6 +41,8 @@ const CommentWrapper = ({
   canAddComment?: boolean;
   sectionVariant?: "primary" | "tertiary";
   isLoading?: boolean;
+  canRateHelpfulness?: boolean;
+  emptyDescription?: string;
 }) => {
   const variants = {
     small: {
@@ -114,7 +118,7 @@ const CommentWrapper = ({
         ) : reviews.length === 0 ? (
           <EmptyState
             title="No reviews yet"
-            description="Be the first to share your experience with this material."
+            description={emptyDescription}
             className="min-h-48 bg-white"
           />
         ) : (
@@ -126,7 +130,7 @@ const CommentWrapper = ({
                 fullName={
                   [review?.user?.firstName, review?.user?.lastName]
                     .filter(Boolean)
-                    .join(" ") || "Anonymous"
+                    .join(" ") || review?.user?.fullName || review?.user?.userName || "Anonymous"
                 }
                 rating={review?.rating ?? 0}
                 userId={review?.user?._id ?? ""}
@@ -134,6 +138,9 @@ const CommentWrapper = ({
                 comment={review?.comment ?? ""}
                 variant={variant}
                 imgUrl={review?.user?.displayImage}
+                canRateHelpfulness={canRateHelpfulness}
+                helpfulCount={review.helpfulCount}
+                notHelpfulCount={review.notHelpfulCount}
               />
             ))}
             {pagination && (pagination.page > 1 || pagination.hasMore) && (

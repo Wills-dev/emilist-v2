@@ -18,6 +18,9 @@ const CommentCard = ({
   comment,
   userId,
   rating,
+  canRateHelpfulness = true,
+  helpfulCount,
+  notHelpfulCount,
 }: {
   variant: "small" | "large";
   id: string;
@@ -27,6 +30,9 @@ const CommentCard = ({
   comment: string;
   userId: string;
   rating: number;
+  canRateHelpfulness?: boolean;
+  helpfulCount?: number;
+  notHelpfulCount?: number;
 }) => {
   const variants = {
     small: "flex flex-col gap-4",
@@ -37,7 +43,7 @@ const CommentCard = ({
   return (
     <div className={clsx(`py-6  border-t border-[#D9D9D9]`, styles)}>
       <ProfileAvatar profileImage={imgUrl} variant={variant} />
-      <div className="sm:space-y-5 space-y-2 flex-1 w-full">
+      <div className="sm:space-y-5 space-y-2 min-w-0 flex-1 w-full">
         <div
           className={` flex items-center gap-4 ${variant === "small" ? "justify-between" : ""}`}
         >
@@ -49,10 +55,23 @@ const CommentCard = ({
           </Link>
           <Rating rating={rating} />
         </div>
-        <p className="text-sm leading-6">{comment}</p>
-        <div className="flex items-center justify-between gap-6 w-full">
+        <p className="whitespace-pre-wrap break-words text-sm leading-6">{comment}</p>
+        <div
+          className={clsx(
+            "flex w-full gap-3",
+            variant === "small"
+              ? "flex-col items-start"
+              : "flex-col items-start sm:flex-row sm:items-center sm:justify-between sm:gap-6",
+          )}
+        >
           <DatedPosted date={date} />
-          <ReviewCommentActions variant={variant} id={id} />
+          <ReviewCommentActions
+            variant={variant}
+            id={id}
+            readOnly={!canRateHelpfulness}
+            helpfulCount={helpfulCount}
+            notHelpfulCount={notHelpfulCount}
+          />
         </div>
       </div>
     </div>

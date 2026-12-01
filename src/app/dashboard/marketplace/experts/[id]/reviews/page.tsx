@@ -1,6 +1,6 @@
+import TargetReviewsPage from "@/features/reviews/components/TargetReviewsPage";
 import { createPageMetadata } from "@/lib/seo/metadata";
 import DashboardLayout from "@/components/templates/DashboardLayout/DashboardLayout";
-import DashboardExpertReviews from "@/features/experts/components/DashboardExpertReviews/DashboardExpertReviews";
 
 export const metadata = createPageMetadata({"title": "Expert Reviews", "description": "Expert Reviews on Emilist.", "index": false});
 
@@ -15,7 +15,7 @@ const DashboardExpertReviewsPage = async ({
 
   return (
     <DashboardLayout>
-      <DashboardExpertReviews expertId={id} />
+      <TargetReviewsPage type="expert" targetId={id} dashboard />
     </DashboardLayout>
   );
 };

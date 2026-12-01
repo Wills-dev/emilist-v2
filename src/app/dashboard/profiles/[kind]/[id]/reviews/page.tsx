@@ -1,10 +1,9 @@
+import TargetReviewsPage from "@/features/reviews/components/TargetReviewsPage";
 import { createPageMetadata } from "@/lib/seo/metadata";
 import ProfileSkeleton from "@/features/profiles/components/ProfileSkeleton/ProfileSkeleton";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import DashboardLayout from "@/components/templates/DashboardLayout/DashboardLayout";
-import PersonProfilePage from "@/features/profiles/components/PersonProfilePage/PersonProfilePage";
-import DashboardExpertReviews from "@/features/experts/components/DashboardExpertReviews/DashboardExpertReviews";
 
 export const metadata = createPageMetadata({"title": "Profile Reviews", "description": "Profile Reviews on Emilist.", "index": false});
 
@@ -25,20 +24,7 @@ export default async function ProfilePage({
           <ProfileSkeleton dashboard reviewsPage artisan={kind === "artisan"} />
         }
       >
-        {kind === "artisan" ? (
-          <DashboardExpertReviews
-            expertId={id}
-            publicPage={false}
-            profilePage
-          />
-        ) : (
-          <PersonProfilePage
-            id={id}
-            kind={kind}
-            dashboard={true}
-            reviewsPage={true}
-          />
-        )}
+        <TargetReviewsPage type={kind === "artisan" ? "expert" : "user"} targetId={id} dashboard />
       </Suspense>
     </DashboardLayout>
   );

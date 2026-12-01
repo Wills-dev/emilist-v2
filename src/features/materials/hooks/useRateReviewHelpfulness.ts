@@ -16,6 +16,7 @@ export const useRateReviewHelpfulness = (reviewId: string) => {
     mutationFn: (isHelpful: boolean) =>
       rateReviewHelpfulness({ reviewId, isHelpful }),
     onSuccess: (_data, isHelpful) => {
+      void queryClient.invalidateQueries({ queryKey: ["target-reviews", "material"] });
       toast.success(
         isHelpful
           ? "Marked as helpful."

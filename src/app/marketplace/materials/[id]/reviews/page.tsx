@@ -1,7 +1,7 @@
+import TargetReviewsPage from "@/features/reviews/components/TargetReviewsPage";
 import { materialMetadata } from "@/lib/seo/resourceMetadata";
 import MarketplaceBanner from "@/components/molecules/MarketplaceBanner/MarketplaceBanner";
 import MainLayout from "@/components/templates/MainLayout/MainLayout";
-import MaterialReviewInfoWrapper from "@/features/materials/components/MaterialReviewInfoWrapper/MaterialReviewInfoWrapper";
 import { use } from "react";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
@@ -25,7 +25,7 @@ const GeneralMaterialReviewsPage = ({
         type="jobs"
         className="bg-[#1A201B]"
       />
-      <MaterialReviewInfoWrapper materialId={id} />
+      <TargetReviewsPage type="material" targetId={id} />
     </MainLayout>
   );
 };

@@ -24,7 +24,7 @@ export const useReviewJobOwner = (job: JobDetailsViewModel, onClose: () => void)
     onSuccess: async () => {
       toast.success("Job owner review submitted.");
       onClose();
-      await client.invalidateQueries({ queryKey: jobKeys.all });
+      await Promise.all([client.invalidateQueries({ queryKey: jobKeys.all }), client.invalidateQueries({ queryKey: ["target-reviews", "user", job.ownerId] })]);
     },
     onError: promiseErrorFunction,
     onSettled: () => { pending.current = false; },

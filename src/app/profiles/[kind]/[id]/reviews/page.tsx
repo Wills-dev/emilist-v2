@@ -1,10 +1,9 @@
+import TargetReviewsPage from "@/features/reviews/components/TargetReviewsPage";
 import { profileMetadata } from "@/lib/seo/resourceMetadata";
 import ProfileSkeleton from "@/features/profiles/components/ProfileSkeleton/ProfileSkeleton";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import MainLayout from "@/components/templates/MainLayout/MainLayout";
-import PersonProfilePage from "@/features/profiles/components/PersonProfilePage/PersonProfilePage";
-import DashboardExpertReviews from "@/features/experts/components/DashboardExpertReviews/DashboardExpertReviews";
 
 export async function generateMetadata({ params }: { params: Promise<{ kind: string; id: string }> }) {
   const { kind, id } = await params;
@@ -24,16 +23,7 @@ export default async function ProfilePage({
       <Suspense
         fallback={<ProfileSkeleton reviewsPage artisan={kind === "artisan"} />}
       >
-        {kind === "artisan" ? (
-          <DashboardExpertReviews expertId={id} publicPage={true} profilePage />
-        ) : (
-          <PersonProfilePage
-            id={id}
-            kind={kind}
-            dashboard={false}
-            reviewsPage={true}
-          />
-        )}
+        <TargetReviewsPage type={kind === "artisan" ? "expert" : "user"} targetId={id} />
       </Suspense>
     </MainLayout>
   );

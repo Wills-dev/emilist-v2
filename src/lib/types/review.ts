@@ -7,6 +7,9 @@ export interface RatingDistribution {
 }
 
 export interface ReviewAuthor {
+  fullName?: string;
+  userName?: string | null;
+  profileImage?: string | null;
   _id?: string;
   displayImage?: string;
   firstName?: string;
@@ -14,6 +17,7 @@ export interface ReviewAuthor {
 }
 
 export interface Review {
+  notHelpfulCount?: number;
   _id?: string;
   rating?: number;
   comment?: string;
