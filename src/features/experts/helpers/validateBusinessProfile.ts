@@ -1,10 +1,12 @@
 import { reportFormError, hasRichText } from "@/lib/helpers/formValidation";
 import { BusinessProfileState } from "@/features/experts/types";
+import { isBusinessLevel } from "../constants/businessLevels";
 
 export const getBusinessProfileError = (form: BusinessProfileState, images: File[]) => {
   if (!form.businessName.trim()) return { field: "businessName", message: "Business name is required." };
   if (!form.yearFounded.trim()) return { field: "yearFounded", message: "Year founded is required." };
   if (!form.numberOfEmployee.trim()) return { field: "numberOfEmployee", message: "Number of employees is required." };
+  if (!isBusinessLevel(form.level)) return { field: "level", message: "Please select a business level." };
   if (!form.businessCountry.trim()) return { field: "businessCountry", message: "Business country is required." };
   if (!form.businessState.trim()) return { field: "businessState", message: "Business state is required." };
   if (!form.businessAddress.trim()) return { field: "businessAddress", message: "Business address is required." };

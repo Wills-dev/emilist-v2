@@ -1,8 +1,10 @@
 import { CompleteProfileForm } from "@/features/auth/types";
+import type { BusinessLevel } from "../constants/businessLevels";
 
 export type NoticePeriodType = "day(s)" | "week(s)" | "month(s)";
 
 export interface BusinessProfileState {
+  level: BusinessLevel | "";
   services: string[];
   coverageArea: string[];
 
@@ -49,6 +51,7 @@ export interface Insurance {
 }
 
 export interface BusinessPayloadType {
+  level: BusinessLevel;
   services: string[];
   coverageArea: string[];
   businessName: string;

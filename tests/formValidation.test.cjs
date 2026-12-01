@@ -6,7 +6,7 @@ const messages = [];
 const common = load("src/lib/helpers/formValidation.ts", { sonner: { toast: { error: (message) => messages.push(message) } } });
 const material = load("src/features/materials/helpers/validateMaterialForm.ts", { "@/lib/helpers/formValidation": common });
 const profile = load("src/features/auth/helpers/validateProfileForm.ts", { "@/lib/helpers/formValidation": common });
-const business = load("src/features/experts/helpers/validateBusinessProfile.ts", { "@/lib/helpers/formValidation": common });
+const business = load("src/features/experts/helpers/validateBusinessProfile.ts", { "@/lib/helpers/formValidation": common, "../constants/businessLevels": load("src/features/experts/constants/businessLevels.ts") });
 
 test("material submission reports one error at a time in field order, including empty rich text and invalid numbers", () => {
   const form = { name: "", category: "", brand: "", description: "<p></p>", availableQuantity: 0, quantityMetric: "", currency: "", price: 0, priceMetric: "", images: [], deliveryLocations: [], merchantName: "" };
@@ -29,7 +29,7 @@ test("expert profile and business validation choose the first visible missing fi
   const person = { firstName: "", lastName: "", countryCode: "", mobile: "", languages: [], country: "", state: "", city: "", houseAddress: "", bio: "" };
   assert.equal(profile.getProfileFormError(person).field, "firstName");
   const company = { businessName: "", yearFounded: "", numberOfEmployee: "", businessCountry: "", businessState: "", businessAddress: "", services: [], coverageArea: [], currency: "", startingPrice: "", rateUnit: "", noticePeriod: "", businessDescription: "" };
-  for (const [field, value] of [["businessName","Business"],["yearFounded","2020"],["numberOfEmployee","2"],["businessCountry","Nigeria"],["businessState","Lagos"],["businessAddress","Address"],["services",["Plumber"]],["coverageArea",["Lagos"]],["currency","NGN"],["startingPrice","5000"],["rateUnit","Day"],["noticePeriod","1"],["businessDescription","<p>Business</p>"]]) {
+  for (const [field, value] of [["businessName","Business"],["yearFounded","2020"],["numberOfEmployee","2"],["level","one"],["businessCountry","Nigeria"],["businessState","Lagos"],["businessAddress","Address"],["services",["Plumber"]],["coverageArea",["Lagos"]],["currency","NGN"],["startingPrice","5000"],["rateUnit","Day"],["noticePeriod","1"],["businessDescription","<p>Business</p>"]]) {
     assert.equal(business.getBusinessProfileError(company, []).field, field);
     company[field] = value;
   }
