@@ -20,7 +20,6 @@ import { useProfileImageUpload } from "../../hooks/useProfileImageUpload";
 import { userSettingsTabs } from "../../constants";
 import { useStore } from "@/store/authStore";
 import { AnimatePresence, motion } from "framer-motion";
-import { useBankDetailsForm } from "../../hooks/useBankDetailsForm";
 import SettingsConfirmationModal from "../SettingsConfirmationModal/SettingsConfirmationModal";
 import { toast } from "sonner";
 
@@ -32,7 +31,6 @@ const itemAnimation = {
 const UserSettingsWrapper = () => {
   const profile = useUserProfileForm();
   const imageUpload = useProfileImageUpload();
-  const bankDetails = useBankDetailsForm();
   const isAuthInitialized = useStore((state) => state.isAuthInitialized);
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -152,7 +150,7 @@ const UserSettingsWrapper = () => {
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.3, ease: "easeOut" }}
             >
-              <BankDetailsTab form={bankDetails} />
+              <BankDetailsTab />
             </motion.div>
           ) : activeTab === "services" ? (
             <motion.div

@@ -8,10 +8,12 @@ import Button from "@/components/atoms/Button/Button";
 import ModalWrapper from "@/components/atoms/ModalWrapper/ModalWrapper";
 import SegmentedTabs from "@/components/molecules/SegmentedTabs/SegmentedTabs";
 import ExpertiseFormAction from "@/features/experts/components/ExpertiseFormAction/ExpertiseFormAction";
-import { UserExpertService } from "../../types/expertService";
+import { UserExpertService, ExpertCertification } from "../../types/expertService";
 
 import CredentialFields, { type CredentialTab } from "./CredentialFields";
 import { credentialFormDraft } from "../../helpers/credentialForm";
+import { useCertificationDeletion } from "../../hooks/useCertificationDeletion";
+import SettingsConfirmationModal from "../SettingsConfirmationModal/SettingsConfirmationModal";
 
 interface ManageExpertCredentialsModalProps {
   open: boolean;
@@ -19,6 +21,7 @@ interface ManageExpertCredentialsModalProps {
   expert: UserExpertService;
   onSave: (expert: UserExpertService) => void;
   loading: boolean;
+  onCertificationDeleted?: (id: string, imageOnly: boolean) => void;
 }
 
 const credentialTabs: Array<{ value: CredentialTab; label: string }> = [
@@ -42,6 +45,7 @@ const icons: Record<CredentialTab, string> = {
 const createCredential = (tab: CredentialTab) => {
   if (tab === "certifications") {
     return {
+      clientKey: crypto.randomUUID(),
       id: "",
       issuingOrganisation: "",
       verificationNumber: "",
@@ -76,10 +80,13 @@ const ManageExpertCredentialsModal = ({
   expert,
   onSave,
   loading,
+  onCertificationDeleted,
 }: ManageExpertCredentialsModalProps) => {
   const [tab, setTab] = useState<CredentialTab>("certifications");
   const [draft, setDraft] = useState(() => credentialFormDraft(expert));
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
+  const deletion = useCertificationDeletion(expert.id, setDraft, onCertificationDeleted);
+  const busy = loading || deletion.busy;
   const items = draft[tab];
   const singularLabel = { certifications: "Certificate", memberships: "Membership", insurances: "Insurance" }[tab];
 
@@ -100,6 +107,10 @@ const ManageExpertCredentialsModal = ({
   };
 
   const removeItem = (index: number) => {
+    if (tab === "certifications") {
+      const cert = draft.certifications[index];
+      if (cert.id || cert._id) { deletion.request(cert, false); return; }
+    }
     setDraft((current) => ({
       ...current,
       [tab]: current[tab].filter((_, itemIndex) => itemIndex !== index),
@@ -107,10 +118,12 @@ const ManageExpertCredentialsModal = ({
   };
 
   return (
+    <>
+    {deletion.target && <SettingsConfirmationModal open title={deletion.target.imageOnly ? "Delete certificate image" : "Delete certification"} message={deletion.target.imageOnly ? "Remove this image while keeping the certification details?" : "Delete this certification and its image?"} onClose={deletion.close} onConfirm={deletion.confirm} loading={deletion.busy} confirmLabel="Delete" confirmVariant="danger" />}
     <ModalWrapper
       open={open}
-      onClose={(nextOpen) => { if (!loading) onClose(nextOpen); }}
-      showCloseButton={!loading}
+      onClose={(nextOpen) => { if (!busy) onClose(nextOpen); }}
+      showCloseButton={!busy}
       title="Manage Expert Credentials"
       className="max-w-3xl!"
       headerClassName="border-b border-[#ECECEC] pb-4"
@@ -141,7 +154,7 @@ const ManageExpertCredentialsModal = ({
         </div>
         <button
           type="button"
-          disabled={loading}
+          disabled={busy}
           onClick={addItem}
           className="shrink-0 text-sm text-[#6667FF]"
         >
@@ -149,7 +162,7 @@ const ManageExpertCredentialsModal = ({
         </button>
       </div>
 
-      <fieldset disabled={loading}><AnimatePresence mode="wait">
+      <fieldset disabled={busy}><AnimatePresence mode="wait">
         <motion.div
           key={tab}
           initial={{ opacity: 0, x: 8 }}
@@ -159,7 +172,7 @@ const ManageExpertCredentialsModal = ({
           className="space-y-6 py-5"
         >
           {items.map((item, index) => {
-            const key = `${tab}-${index}`;
+            const key = `${tab}-${item.id || item._id || (tab === "certifications" ? (item as ExpertCertification).clientKey : undefined) || index}`;
             const isOpen = !collapsed[key];
 
             return (
@@ -186,7 +199,7 @@ const ManageExpertCredentialsModal = ({
                       exit={{ opacity: 0, height: 0 }}
                       className="grid grid-cols-1 gap-4 overflow-hidden sm:grid-cols-2"
                     >
-                      <CredentialFields tab={tab} item={item} index={index} onChange={(field, value) => updateItem(index, field, value)} />
+                      <CredentialFields tab={tab} item={item} index={index} onChange={(field, value) => updateItem(index, field, value)} onImageChange={tab === "certifications" ? (file) => setDraft((current) => ({ ...current, certifications: current.certifications.map((cert, position) => position === index ? { ...cert, imageFile: file } : cert) })) : undefined} onDeleteImage={tab === "certifications" ? () => deletion.request(item as ExpertCertification, true) : undefined} />
                     </motion.div>
                   )}
                 </AnimatePresence>
@@ -200,7 +213,7 @@ const ManageExpertCredentialsModal = ({
         <Button
           variant="default"
           className="h-11 flex-1"
-          disabled={loading}
+          disabled={busy}
           onClick={() => onClose(false)}
         >
           Cancel
@@ -208,13 +221,14 @@ const ManageExpertCredentialsModal = ({
         <Button
           variant="primary"
           className="h-11 flex-1"
-          loading={loading}
+          loading={busy}
           onClick={() => onSave(draft)}
         >
           Save Changes
         </Button>
       </div>
     </ModalWrapper>
+    </>
   );
 };
 

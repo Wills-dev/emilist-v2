@@ -19,6 +19,6 @@ export const useExpertServicesSettings = () => {
   const activeExpert = experts.find((expert) => expert.id === activeId) ?? experts[0];
   const updateExpertLocally = (updated: UserExpertService) =>
     setOverrides((items) => ({ ...items, [updated.id]: updated }));
-  const mutation = useMutation({ mutationFn: updateExpertBusiness, onSuccess: (_, updated) => { setOverrides((items) => ({ ...items, [updated.id]: updated })); void queryClient.invalidateQueries({ queryKey: ["user-businesses", userId] }); toast.success("Expert service updated successfully."); }, onError: promiseErrorFunction });
+  const mutation = useMutation({ mutationFn: updateExpertBusiness, onSuccess: async (_, updated) => { await Promise.all([queryClient.invalidateQueries({ queryKey: ["user-businesses", userId] }), queryClient.invalidateQueries({ queryKey: ["businesses"] })]); setOverrides((items) => { const next = { ...items }; delete next[updated.id]; return next; }); toast.success("Expert service updated successfully."); }, onError: promiseErrorFunction });
   return { isLoading: businesses.isPending, isError: businesses.isError, refetch: businesses.refetch, experts, activeId: activeExpert?.id ?? "", setActiveId, activeExpert, updateExpertLocally, saveExpert: mutation.mutate, isSaving: mutation.isPending };
 };

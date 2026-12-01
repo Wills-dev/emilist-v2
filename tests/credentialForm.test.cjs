@@ -9,6 +9,13 @@ const helpers = load("src/features/settings/helpers/credentialForm.ts");
 const cert = { id: "private-id", _id: "private-id", issuingOrganisation: "Institute", verificationNumber: "CERT-123", issuingDate: "2024-11-01T00:00:00.000Z", expiringDate: "2028-11-30T00:00:00.000Z", isCertificateExpire: false, certificate: "https://res.cloudinary.com/example/certificate.png" };
 const membership = { id: "member-id", _id: "member-id", organisation: "Association", positionHeld: "President", startDate: "2026-01-01T00:00:00.000Z", endDate: "2026-11-30T00:00:00.000Z", isMembershipExpire: false };
 const draft = helpers.credentialFormDraft({ certifications: [cert], memberships: [membership], insurances: [] });
+const imageEditor = load("src/features/settings/components/ManageExpertCredentialsModal/CertificationImageEditor.tsx", {
+  react: React, "react/jsx-runtime": jsx,
+  "next/image": { default: ({ src, alt }) => React.createElement("img", { src, alt }) },
+  sonner: { toast: { error() {} } },
+  "@/lib/helpers/imageValidation": { validateImage: () => undefined },
+  "../../helpers/credentialForm": helpers,
+});
 
 test("credential draft converts API timestamps to valid date input values and retains record identities internally", () => {
   assert.equal(draft.certifications[0].issuingDate, "2024-11-01");
@@ -30,6 +37,7 @@ const fields = load("src/features/settings/components/ManageExpertCredentialsMod
   "@/components/atoms/TextArea/Textarea/Textarea": { default: (props) => React.createElement("textarea", props) },
   "@/features/experts/constants": { insuranceCoverageTypes: [{ label: "Professional Indemnity Insurance", value: "Professional Indemnity Insurance" }] },
   "../../helpers/credentialForm": helpers,
+  "./CertificationImageEditor": imageEditor,
 }).default;
 const render = (tab, item) => renderToStaticMarkup(React.createElement(fields, { tab, item, index: 0, onChange() {} }));
 

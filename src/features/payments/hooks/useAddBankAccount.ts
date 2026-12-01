@@ -5,16 +5,18 @@ import { isAxiosError } from "axios";
 import { toast } from "sonner";
 import { promiseErrorFunction } from "@/lib/helpers/promiseError";
 import { addBankAccount } from "../api/addBankAccount";
-import { walletKeys } from "../queries/walletKeys";
+import { invalidateBankAccounts } from "../helpers/invalidateBankAccounts";
+import { editBankAccount } from "../api/bankAccounts";
+import type { AddBankAccountPayload, PayoutBankAccount } from "../types/payouts";
 
-export const useAddBankAccount = (onSuccess: () => void) => {
+export const useAddBankAccount = (onSuccess: () => void, account?: PayoutBankAccount) => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: addBankAccount,
+    mutationFn: (payload: AddBankAccountPayload) => account ? editBankAccount(account.bankAccountId, { ...payload, currency: account.currency }) : addBankAccount(payload),
     retry: false,
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: walletKeys.all });
-      toast.success("Bank account added.");
+      await invalidateBankAccounts(queryClient);
+      toast.success(account ? "Bank account updated." : "Bank account added.");
       onSuccess();
     },
     onError: (error) => {

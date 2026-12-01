@@ -6,6 +6,7 @@ export interface PayoutBank {
 }
 
 export interface PayoutBankAccount {
+  bankCode?: string;
   bankAccountId: string;
   bankName: string;
   accountNumber: string;
