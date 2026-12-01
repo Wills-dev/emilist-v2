@@ -23,6 +23,7 @@ export const useRateReviewHelpfulness = (reviewId: string) => {
           : "Marked as not helpful.",
       );
       queryClient.invalidateQueries({ queryKey: ["material reviews"] });
+      void queryClient.invalidateQueries({ queryKey: ["material info"] });
     },
     onError: (error: ApiErrorResponse) => {
       promiseErrorFunction(error);
