@@ -6,11 +6,12 @@ import SearchableSelect from "@/components/atoms/SearchableSelect/SearchableSele
 import ModalWrapper from "@/components/atoms/ModalWrapper/ModalWrapper";
 import { Skeleton } from "@/components/ui/skeleton/skeleton";
 import { useAddBankAccountForm } from "../../hooks/useAddBankAccountForm";
+import type { PayoutBankAccount } from "../../types/payouts";
 
-export default function AddBankAccountModal({ onClose }: { onClose: () => void }) {
-  const form = useAddBankAccountForm(onClose);
+export default function AddBankAccountModal({ onClose, account }: { onClose: () => void; account?: PayoutBankAccount }) {
+  const form = useAddBankAccountForm(onClose, account);
   return (
-    <ModalWrapper open onClose={form.handleOpenChange} title="Add payout bank account" description="Add an NGN bank account to receive wallet withdrawals." className="max-w-lg!" showCloseButton={!form.isSubmitting}>
+    <ModalWrapper open onClose={form.handleOpenChange} title={account ? "Edit payout bank account" : "Add payout bank account"} description="Use an NGN bank account to receive wallet withdrawals." className="max-w-lg!" showCloseButton={!form.isSubmitting}>
       <form onSubmit={form.handleSubmit} className="space-y-5 pt-5">
         <fieldset disabled={form.isSubmitting} className="space-y-4">
           {form.banks.isPending ? <div role="status" aria-label="Loading banks"><Skeleton className="h-11 w-full" /></div> : form.banks.isError ? (

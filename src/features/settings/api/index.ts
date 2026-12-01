@@ -2,6 +2,7 @@ import { axiosInstance } from "@/lib/axiosInstance";
 import { UserSettingsFormValues } from "../types";
 import { UserExpertService } from "../types/expertService";
 import { removeNumberCommas } from "@/lib/helpers/formatNumbers";
+import { appendCertificationFields } from "../helpers/appendCertificationFields";
 
 export const updateUserSettings = async (payload: UserSettingsFormValues) => {
   const formData = new FormData();
@@ -39,7 +40,7 @@ export const updateExpertBusiness = async (business: UserExpertService) => {
   appendArray("services", business.services);
   appendArray("coverageArea", business.coverageArea);
   business.businessImageFiles?.forEach((image) => formData.append("businessImages", image));
-  business.certifications.forEach((item, index) => Object.entries(item).forEach(([key, value]) => formData.append(`certification[${index}][${key}]`, String(value))));
+  appendCertificationFields(formData, business.certifications);
   business.memberships.forEach((item, index) => Object.entries(item).forEach(([key, value]) => formData.append(`membership[${index}][${key}]`, String(value))));
   business.insurances.forEach((item, index) => Object.entries(item).forEach(([key, value]) => formData.append(`insurance[${index}][${key}]`, String(value))));
   Object.entries(business).forEach(([key, value]) => { if (!["id", "services", "coverageArea", "certifications", "memberships", "insurances", "businessImages", "businessImageFiles"].includes(key) && typeof value !== "object") formData.append(key, key === "startingPrice" ? removeNumberCommas(String(value)) : String(value)); });

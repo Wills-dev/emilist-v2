@@ -90,6 +90,7 @@ const ServicesTab = () => {
           onClose={setCredentialsOpen}
           expert={expert}
           loading={settings.isSaving}
+          onCertificationDeleted={(id, imageOnly) => settings.updateExpertLocally({ ...expert, certifications: imageOnly ? expert.certifications.map((cert) => cert.id === id ? { ...cert, certificate: undefined, imageFile: undefined } : cert) : expert.certifications.filter((cert) => cert.id !== id) })}
           onSave={(updated) => saveAndClose(updated, setCredentialsOpen)}
         />
       )}

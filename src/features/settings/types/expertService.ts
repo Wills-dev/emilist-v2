@@ -1,4 +1,4 @@
-export interface ExpertCertification { _id?: string; certificate?: string; id: string; issuingOrganisation: string; verificationNumber: string; issuingDate: string; expiringDate: string; isCertificateExpire: boolean; }
+export interface ExpertCertification { clientKey?: string; imageFile?: File; _id?: string; certificate?: string; id: string; issuingOrganisation: string; verificationNumber: string; issuingDate: string; expiringDate: string; isCertificateExpire: boolean; }
 export interface ExpertMembership { _id?: string; id: string; organisation: string; positionHeld: string; startDate: string; endDate: string; isMembershipExpire: boolean; }
 export interface ExpertInsurance { _id?: string; id: string; issuingOrganisation: string; coverage: string; description: string; }
 export interface UserExpertService {
