@@ -141,6 +141,8 @@ const CommentWrapper = ({
                 canRateHelpfulness={canRateHelpfulness}
                 helpfulCount={review.helpfulCount}
                 notHelpfulCount={review.notHelpfulCount}
+                isHelpful={review.isHelpful}
+                isNotHelpful={review.isNotHelpful}
               />
             ))}
             {pagination && (pagination.page > 1 || pagination.hasMore) && (

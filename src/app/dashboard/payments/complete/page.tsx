@@ -1,3 +1,4 @@
+import { PaymentConfirmationLoading } from "@/features/payments/components/PaymentConfirmationCard/PaymentConfirmationCard";
 import { createPageMetadata } from "@/lib/seo/metadata";
 import { Suspense } from "react";
 import DashboardLayout from "@/components/templates/DashboardLayout/DashboardLayout";
@@ -8,5 +9,5 @@ export const metadata = createPageMetadata({"title": "Payment Confirmation", "de
 
 
 export default function FundingCompletePage() {
-  return <DashboardLayout><Suspense fallback={<p className="p-6 text-sm">Checking payment…</p>}><WalletFundingReturn /></Suspense></DashboardLayout>;
+  return <DashboardLayout><Suspense fallback={<PaymentConfirmationLoading backLabel="Back to Payments" />}><WalletFundingReturn /></Suspense></DashboardLayout>;
 }

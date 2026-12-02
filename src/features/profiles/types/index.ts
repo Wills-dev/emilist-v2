@@ -11,6 +11,7 @@ export interface PersonProfile {
   online?: boolean;
   bio?: string;
   activityCount?: number;
+  activityLabel?: string;
   rating?: number;
   reviewCount?: number;
   distribution?: RatingDistribution;

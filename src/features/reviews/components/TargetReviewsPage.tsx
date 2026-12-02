@@ -26,10 +26,10 @@ import { useStore } from "@/store/authStore";
 import { useTargetReviews } from "../hooks/useTargetReviews";
 import type { ReviewTargetType } from "../types";
 
-interface Props { type: ReviewTargetType; targetId: string; dashboard?: boolean; profileHref?: string; }
+interface Props { type: ReviewTargetType; targetId: string; dashboard?: boolean; profileHref?: string; backHref?: string; }
 
 // Keep the established expert, material, and person review layouts; only their data source is shared.
-function TargetReviewsContent({ type, targetId, dashboard = false, profileHref }: Props) {
+function TargetReviewsContent({ type, targetId, dashboard = false, profileHref, backHref }: Props) {
   const pathname = usePathname();
   const params = useSearchParams();
   const query = useTargetReviews(type, targetId);
@@ -39,7 +39,7 @@ function TargetReviewsContent({ type, targetId, dashboard = false, profileHref }
   const expertForm = useExpertReviewsPage(targetId, [], true);
   const href = profileHref ?? `${pathname.replace(/\/reviews\/?$/, "")}${params.size ? `?${params}` : ""}`;
   if (query.isPending) return <ProfileSkeleton dashboard={dashboard} reviewsPage artisan={type === "expert"} />;
-  if (query.isError || !query.data) return <Container variant={dashboard ? "small" : "center"} className="space-y-5 py-6"><BackButton href={href} /><EmptyState title="Unable to load reviews" description="Please try again." actionLabel="Try again" onAction={() => void query.refetch()} /></Container>;
+  if (query.isError || !query.data) return <Container variant={dashboard ? "small" : "center"} className="space-y-5 py-6"><BackButton href={backHref ?? href} /><EmptyState title="Unable to load reviews" description="Please try again." actionLabel="Try again" onAction={() => void query.refetch()} /></Container>;
   const data = query.data;
   const target = data.target;
   const jobOwner = pathname.startsWith("/dashboard/marketplace/jobs/");
@@ -67,7 +67,7 @@ function TargetReviewsContent({ type, targetId, dashboard = false, profileHref }
     <RatingSummary title={material ? "Merchant Rating" : jobOwner ? "Employer Rating" : "Expert Rating"} rating={data.averageRating} variant={variant} />
   </div>;
   const header = <div className={person ? "mb-4 flex justify-between gap-4" : material ? "flex items-center justify-between space-y-4" : "flex items-center justify-between"}>
-    <BackButton href={href} isDashboard={person ? dashboard : type === "expert" && pathname.includes("/applicants/")} />
+    <BackButton href={backHref ?? href} isDashboard={person ? dashboard : type === "expert" && pathname.includes("/applicants/")} />
     {type === "expert" ? <BusinessFlagButton businessId={targetId} muted={target.muted === true} /> : material || jobOwner ? <FlagActionBtn onClick={() => {}} actionTitle={jobOwner ? "Flag employer" : "Flag merchant"} /> : <button type="button" onClick={() => toast.info("Reporting profiles is not available yet.")} className="flex items-center gap-2 text-xs underline"><Flag className="size-4 text-[#FF547D]" />Flag {role.toLowerCase()}</button>}
   </div>;
   const panels = <div className={person ? "grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(260px,32%)]" : material ? "flex items-center justify-between flex-wrap gap-4" : pathname.includes("/applicants/") ? "grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_32%]" : "flex flex-wrap items-start justify-between gap-4"}>

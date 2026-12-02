@@ -21,6 +21,8 @@ const CommentCard = ({
   canRateHelpfulness = true,
   helpfulCount,
   notHelpfulCount,
+  isHelpful,
+  isNotHelpful,
 }: {
   variant: "small" | "large";
   id: string;
@@ -33,6 +35,8 @@ const CommentCard = ({
   canRateHelpfulness?: boolean;
   helpfulCount?: number;
   notHelpfulCount?: number;
+  isHelpful?: boolean;
+  isNotHelpful?: boolean;
 }) => {
   const variants = {
     small: "flex flex-col gap-4",
@@ -71,6 +75,8 @@ const CommentCard = ({
             readOnly={!canRateHelpfulness}
             helpfulCount={helpfulCount}
             notHelpfulCount={notHelpfulCount}
+            isHelpful={isHelpful}
+            isNotHelpful={isNotHelpful}
           />
         </div>
       </div>

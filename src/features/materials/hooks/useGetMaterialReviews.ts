@@ -1,5 +1,6 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import { useStore } from "@/store/authStore";
 
 import { getMaterialReviews } from "../api";
 import { usePagination } from "@/lib/hooks/usePagination";
@@ -13,6 +14,8 @@ export const useGetMaterialReviews = ({
   limit?: number;
   sortBy?: string;
 }) => {
+  const userId = useStore((state) => state.currentUser?._id);
+  const authReady = useStore((state) => state.isAuthInitialized);
   const pagination = usePagination();
   const [search, setSearch] = useState("");
   const [submittedQuery, setSubmittedQuery] = useState<string | null>(null);
@@ -25,6 +28,7 @@ export const useGetMaterialReviews = ({
       sortBy,
       submittedQuery,
       pagination.currentPage,
+      userId,
     ],
     queryFn: () =>
       getMaterialReviews({
@@ -34,7 +38,7 @@ export const useGetMaterialReviews = ({
         sortBy,
         search: submittedQuery,
       }),
-    enabled: Boolean(materialId),
+    enabled: authReady && Boolean(materialId),
     placeholderData: keepPreviousData,
     staleTime: 5 * 60 * 1000,
     retry: 1,

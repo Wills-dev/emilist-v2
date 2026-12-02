@@ -45,7 +45,7 @@ export default function PersonProfileView({
         ? "Employer"
         : "Merchant";
   const filtered = (profile.reviews ?? []).filter((review) =>
-    `${review.user?.firstName ?? ""} ${review.user?.lastName ?? ""} ${review.comment ?? ""}`
+    `${review.user?.fullName ?? ""} ${review.user?.firstName ?? ""} ${review.user?.lastName ?? ""} ${review.comment ?? ""}`
       .toLowerCase()
       .includes(search.toLowerCase()),
   );
@@ -70,7 +70,7 @@ export default function PersonProfileView({
       )}
       <div className="bg-white p-5 text-xs uppercase text-[#8A8D8B]">
         {profile.activityCount ?? "N/A"}{" "}
-        {profile.kind === "merchant" ? "Products listed" : "Jobs posted"}
+        {profile.activityLabel ?? (profile.kind === "merchant" ? "Products listed" : "Jobs posted")}
       </div>
       {profile.rating === undefined ? <div className="bg-white p-5 text-xs text-[#8A8D8B]">{role} rating: N/A</div> : <RatingSummary
         title={`${role} rating`}
@@ -117,7 +117,9 @@ export default function PersonProfileView({
         sectionVariant="tertiary"
         link={reviewsPage ? undefined : reviewsHref}
         reviews={filtered.slice((currentPage - 1) * 5, currentPage * 5)}
-        totalComments={profile.reviews.length}
+        totalComments={search.trim() ? filtered.length : profile.reviewCount ?? profile.reviews.length}
+        canRateHelpfulness={false}
+        emptyDescription="No reviews have been shared for this profile yet."
         setSearch={updateSearch}
         onSubmit={updateSearch}
         onAddComment={() =>

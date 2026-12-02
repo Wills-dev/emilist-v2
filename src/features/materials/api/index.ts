@@ -1,4 +1,5 @@
 import { axiosInstance } from "@/lib/axiosInstance";
+import type { ReviewHelpfulness } from "@/lib/types/review";
 import {
   AddMaterialReviewPayload,
   FlagMaterialPayload,
@@ -339,12 +340,15 @@ export const rateReviewHelpfulness = async ({
 }: {
   reviewId: string;
   isHelpful: boolean;
-}) => {
-  const { data } = await axiosInstance.post(
-    `/material/review/${reviewId}/helpful`,
+}): Promise<ReviewHelpfulness> => {
+  if (!reviewId.trim()) throw new Error("The review ID is missing.");
+  const { data } = await axiosInstance.post<{ data?: ReviewHelpfulness }>(
+    `/material/review/${encodeURIComponent(reviewId)}/helpful`,
     undefined,
     { params: { isHelpful } },
   );
 
-  return data?.data;
+  const vote = data?.data;
+  if (!vote || !Number.isInteger(vote.helpfulCount) || vote.helpfulCount < 0 || !Number.isInteger(vote.notHelpfulCount) || vote.notHelpfulCount < 0 || typeof vote.isHelpful !== "boolean" || typeof vote.isNotHelpful !== "boolean" || (vote.isHelpful && vote.isNotHelpful)) throw new Error("Unable to read the updated review votes.");
+  return vote;
 };

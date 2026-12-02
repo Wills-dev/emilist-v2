@@ -1,13 +1,10 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { CircleCheck } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useStore } from "@/store/authStore";
-import Container from "@/components/atoms/Container/Container";
-import Button from "@/components/atoms/Button/Button";
-import { Skeleton } from "@/components/ui/skeleton/skeleton";
+import PaymentConfirmationCard, { PaymentConfirmationLoading } from "../PaymentConfirmationCard/PaymentConfirmationCard";
 import { verifyPaystackPayment, fetchWalletTransactions } from "../../api/fetchTransactions";
 import { fetchWalletOverview } from "../../api/fetchWalletOverview";
 import { useWalletTransaction } from "../../hooks/useWalletTransactions";
@@ -26,7 +23,7 @@ export default function WalletFundingReturn() {
   const userId = useStore((state) => state.currentUser?._id);
   const hydrated = useSyncExternalStore(subscribeHydration, clientHydrated, serverHydrated);
   const raw = useSyncExternalStore(subscribeWalletFundingStorage, getStoredWalletFundingSnapshot, () => null);
-  if (!hydrated || !userId) return <Container variant="small" className="flex min-h-[calc(100dvh-5rem)] items-center justify-center py-8"><Skeleton className="mx-auto h-48 w-full max-w-lg" /></Container>;
+  if (!hydrated || !userId) return <PaymentConfirmationLoading />;
   const stored = parseStoredWalletFunding(raw, userId);
   const returnedReference = searchParams.get("reference") || searchParams.get("trxref");
   return <FundingReturnContent key={userId} userId={userId} initialFunding={stored} returnedReference={returnedReference} />;
@@ -76,22 +73,16 @@ function FundingReturnContent({ userId, initialFunding, returnedReference }: {
   const leave = () => {
     router.replace(`/dashboard/payments${walletId ? `?walletId=${encodeURIComponent(walletId)}` : ""}`);
   };
-  return (
-    <Container variant="small" className="flex min-h-[calc(100dvh-5rem)] items-center justify-center py-8">
-      <section className="mx-auto w-full max-w-lg space-y-5 rounded-xl bg-white p-6 text-center">
-        {successful && !error && !checking && (
-          <div className="mx-auto flex size-20 items-center justify-center rounded-full bg-[#EAFBF1]">
-            <CircleCheck className="size-12 text-[#18A154]" aria-hidden="true" strokeWidth={1.75} />
-          </div>
-        )}
-        <h1 className="font-exo text-xl font-semibold text-[#303632]">{title}</h1>
-        {checking && <div role="status" aria-label="Checking funding payment"><Skeleton className="mx-auto h-5 w-2/3" /></div>}
-        <p className="text-sm leading-6 text-[#737774]">{successful ? "Your payment is confirmed. Your wallet balance and transaction history are being refreshed." : failed ? "This funding payment was not successful. Check your transaction history before making another payment." : mismatch ? "Open the original checkout return link or check your transactions. No new funding request has been created." : error ? "We couldn’t confirm the payment yet. You can retry checking its status without starting another payment." : !reference ? "Open your wallet to check the payment in your transaction history." : "Confirmation may take a little longer. Your wallet is only credited after the payment is confirmed."}</p>
-        {reference && <p className="text-xs text-[#8A8D8B] wrap-anywhere">Reference: {reference}</p>}
-        {refresh.isError && <p role="alert" className="text-sm text-[#737774]">Unable to refresh your wallet data. Open Payments to retry.</p>}
-        {reference && !mismatch && !checking && !successful && !failed && <Button variant="default" className="w-full" onClick={() => { if (verification.isError) void verification.refetch(); else if (transactionId) void transaction.refetch(); else void refresh.refetch(); }}>Check Again</Button>}
-        <Button variant="primary" className="w-full" onClick={leave}>Back to Payments</Button>
-      </section>
-    </Container>
-  );
+  return <PaymentConfirmationCard
+    state={error ? "error" : checking ? "checking" : successful ? "success" : failed ? "failed" : "pending"}
+    title={title}
+    description={checking ? "Please wait while we confirm your payment." : successful ? "Your payment is confirmed. Your wallet balance and transaction history are being refreshed." : failed ? "This funding payment was not successful. Check your transaction history before making another payment." : mismatch ? "Open the original checkout return link or check your transactions. No new funding request has been created." : error ? "We couldn’t confirm the payment yet. You can retry checking its status without starting another payment." : !reference ? "Open your wallet to check the payment in your transaction history." : "Confirmation may take a little longer. Your wallet is only credited after the payment is confirmed."}
+    details={<>
+      {reference && <p>Reference: {reference}</p>}
+      {refresh.isError && <p role="alert" className="text-sm text-[#737774]">Unable to refresh your wallet data. Open Payments to retry.</p>}
+    </>}
+    onRetry={reference && !mismatch && !checking && !successful && !failed ? () => { if (verification.isError) void verification.refetch(); else if (transactionId) void transaction.refetch(); else void refresh.refetch(); } : undefined}
+    backLabel="Back to Payments"
+    onBack={leave}
+  />;
 }

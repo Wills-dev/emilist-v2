@@ -1,13 +1,13 @@
-"use client";
-import { useGetJobById } from "@/features/jobs/hooks/useGetJobById";
-import ProfileSkeleton from "@/features/profiles/components/ProfileSkeleton/ProfileSkeleton";
+import BackButton from "@/components/atoms/BackButton/BackButton";
+import Container from "@/components/atoms/Container/Container";
 import EmptyState from "@/components/molecules/EmptyState/EmptyState";
 import { routes } from "@/lib/helpers/routes";
 import TargetReviewsPage from "./TargetReviewsPage";
 
-export default function JobOwnerReviewsPage({ jobId }: { jobId: string }) {
-  const job = useGetJobById(jobId);
-  if (job.isPending) return <ProfileSkeleton dashboard reviewsPage />;
-  if (job.isError || !job.data?.ownerId) return <EmptyState title="Unable to load job owner" description="Please try again." actionLabel="Try again" onAction={() => void job.refetch()} />;
-  return <TargetReviewsPage type="user" targetId={job.data.ownerId} dashboard profileHref={routes.dashboardLinks.employerProfile(job.data.ownerId, jobId)} />;
+export default function JobOwnerReviewsPage({ jobId, ownerId }: { jobId: string; ownerId?: string }) {
+  if (!ownerId?.trim()) return <Container variant="small" className="space-y-4 py-6">
+    <BackButton href={routes.dashboardLinks.marketplaceJobInfo(jobId)} isDashboard />
+    <EmptyState title="Reviews unavailable" description="Open the job and select its reviews to continue." />
+  </Container>;
+  return <TargetReviewsPage type="user" targetId={ownerId.trim()} dashboard profileHref={routes.dashboardLinks.employerProfile(ownerId.trim(), jobId)} backHref={routes.dashboardLinks.marketplaceJobInfo(jobId)} />;
 }
