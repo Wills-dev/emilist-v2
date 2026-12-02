@@ -170,7 +170,7 @@ const DashboardExpertInfoWrapperView = ({
                       />
                       <InfoItem value={expert.level} icon={<LevelIcon />} />
                     </div>
-                    <PromotionAction id={expert.id} type="business" ownerId={details?.ownerId} />
+                    <PromotionAction id={expert.id} type="expert" ownerId={details?.ownerId} />
                     {!jobContext && !profilePage && (
                       <div className="flex flex-wrap items-center gap-6">
                         <CompareBtn type="expert" item={{ id: expert.id, name: expert.businessName }} />

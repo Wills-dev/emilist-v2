@@ -24,7 +24,12 @@ export const useCloseContract = (job: JobDetailsViewModel) => {
     onSuccess: async () => {
       setOpen(false);
       toast.success("Contract closed and review submitted.");
-      await queryClient.invalidateQueries({ queryKey: jobKeys.all });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: jobKeys.all }),
+        queryClient.invalidateQueries({ queryKey: ["public-user-profile"] }),
+        queryClient.invalidateQueries({ queryKey: ["target-reviews", "expert"] }),
+        queryClient.invalidateQueries({ queryKey: ["businesses"] }),
+      ]);
     },
     onError: promiseErrorFunction,
     onSettled: () => { submitting.current = false; },

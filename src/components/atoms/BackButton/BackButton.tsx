@@ -7,6 +7,7 @@ export default function BackButton({
   onClose,
   isDashboard,
 }: {
+  /** Fallback destination when this tab has no previous history entry. */
   href?: string;
   onClose?: () => void;
   isDashboard?: boolean;
@@ -18,8 +19,11 @@ export default function BackButton({
       onClose();
       return;
     }
-    if (href) router.push(href);
-    else router.back();
+    if (window.history.length > 1) {
+      router.back();
+      return;
+    }
+    router.replace(href || (isDashboard ? "/dashboard/overview" : "/"));
   };
 
   return (

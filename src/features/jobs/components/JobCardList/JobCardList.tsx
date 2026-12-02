@@ -21,7 +21,7 @@ interface JobCardListProps {
   onResetFilters?: () => void;
   getDetailsHref: (jobId: string) => string;
   getCompareHref?: (jobId: string) => string;
-  getReviewsHref?: (jobId: string) => string;
+  getReviewsHref?: (jobId: string, ownerId: string) => string;
   className?: string;
 }
 
@@ -89,7 +89,7 @@ const JobCardList = ({
                 job={job}
                 detailsHref={getDetailsHref(job.id)}
                 compareHref={getCompareHref?.(job.id)}
-                reviewsHref={getReviewsHref?.(job.id)}
+                reviewsHref={getReviewsHref?.(job.id, job.posterId)}
               />
             </motion.div>
           ))}

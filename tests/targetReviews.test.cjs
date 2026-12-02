@@ -47,6 +47,7 @@ test("sorting resets to page one and query keys distinguish target type and page
   let config;
   const { useTargetReviews } = load("src/features/reviews/hooks/useTargetReviews.ts", {
     axios: { isAxiosError: () => false },
+    "@/store/authStore": { useStore: (selector) => selector({ currentUser: { _id: "viewer" }, isAuthInitialized: true }) },
     react: { useState: (initial) => { const index = cursor++; if (!(index in state)) state[index] = initial; return [state[index], (value) => { state[index] = value; }]; } },
     "@tanstack/react-query": { keepPreviousData: (data) => data, useQuery: (options) => { config = options; return {}; } },
     "../api/fetchTargetReviews": { fetchTargetReviews() {} },
@@ -54,30 +55,65 @@ test("sorting resets to page one and query keys distinguish target type and page
   const render = (type = "expert") => { cursor = 0; return useTargetReviews(type, "business-id"); };
   render().setPage(3);
   render();
-  assert.deepEqual(config.queryKey, ["target-reviews", "expert", "business-id", 3, "newest"]);
+  assert.deepEqual(config.queryKey, ["target-reviews", "expert", "business-id", 3, "newest", "viewer"]);
   render().setSortBy("mostRelevant");
   render();
-  assert.deepEqual(config.queryKey, ["target-reviews", "expert", "business-id", 1, "mostRelevant"]);
+  assert.deepEqual(config.queryKey, ["target-reviews", "expert", "business-id", 1, "mostRelevant", "viewer"]);
   render("user");
   assert.equal(config.queryKey[1], "user");
 });
 
-test("legacy job reviews resolve the owner user ID rather than querying user reviews with the job ID", () => {
-  const calls = [];
+test("job reviews use the owner ID from the URL without loading job information", async () => {
+  const routes = load("src/lib/helpers/routes.ts").routes;
+  const href = routes.dashboardLinks.marketplaceJobReviews("job/id", "owner/id");
+  assert.equal(href, "/dashboard/marketplace/jobs/job%2Fid/reviews?ownerId=owner%2Fid");
   const targetPage = () => null;
   const Page = load("src/features/reviews/components/JobOwnerReviewsPage.tsx", {
     "react/jsx-runtime": jsx,
-    "@/features/jobs/hooks/useGetJobById": { useGetJobById: (id) => { calls.push(id); return { data: { ownerId: "job-owner-user" }, isPending: false, isError: false }; } },
-    "@/features/profiles/components/ProfileSkeleton/ProfileSkeleton": { default: () => null },
+    "@/components/atoms/BackButton/BackButton": { default: () => null },
+    "@/components/atoms/Container/Container": { default: () => null },
     "@/components/molecules/EmptyState/EmptyState": { default: () => null },
-    "@/lib/helpers/routes": load("src/lib/helpers/routes.ts"),
+    "@/lib/helpers/routes": { routes },
     "./TargetReviewsPage": { default: targetPage },
   }).default;
-  const element = Page({ jobId: "job-id" });
-  assert.deepEqual(calls, ["job-id"]);
+  const element = Page({ jobId: "job-id", ownerId: "job-owner-user" });
   assert.equal(element.type, targetPage);
   assert.equal(element.props.type, "user");
   assert.equal(element.props.targetId, "job-owner-user");
+  assert.equal(element.props.backHref, routes.dashboardLinks.marketplaceJobInfo("job-id"));
+  assert.equal(element.props.profileHref, routes.dashboardLinks.employerProfile("job-owner-user", "job-id"));
+  assert.notEqual(Page({ jobId: "job-id" }).type, targetPage);
+  const Route = load("src/app/dashboard/marketplace/jobs/[id]/reviews/page.tsx", {
+    "react/jsx-runtime": jsx,
+    "@/lib/seo/metadata": { createPageMetadata: () => ({}) },
+    "@/components/templates/DashboardLayout/DashboardLayout": { default: () => null },
+    "@/features/reviews/components/JobOwnerReviewsPage": { default: Page },
+  }).default;
+  const route = await Route({ params: Promise.resolve({ id: "job-id" }), searchParams: Promise.resolve({ ownerId: "job-owner-user" }) });
+  assert.deepEqual(route.props.children.props, { jobId: "job-id", ownerId: "job-owner-user" });
+});
+
+test("marketplace job cards include the poster user ID in review links", () => {
+  const cards = [];
+  const routes = load("src/lib/helpers/routes.ts").routes;
+  const List = load("src/features/jobs/components/JobCardList/JobCardList.tsx", {
+    "react/jsx-runtime": jsx,
+    "framer-motion": { motion: { div: ({ children }) => React.createElement("div", null, children) } },
+    "@/components/atoms/Button/Button": { default: () => null },
+    "@/components/molecules/EmptyState/EmptyState": { default: () => null },
+    "@/lib/hooks/useInfiniteScrollTrigger": { useInfiniteScrollTrigger: () => null },
+    "@/lib/utils": { cn: (...classes) => classes.filter(Boolean).join(" ") },
+    "../JobCard/JobCardSkeleton/JobCardSkeleton": { default: () => null },
+    "../JobCardItem/JobCardItem": { default: (props) => { cards.push(props); return null; } },
+  }).default;
+  renderToStaticMarkup(React.createElement(List, {
+    jobs: [{ id: "job-id", posterId: "owner-id" }],
+    getDetailsHref: routes.dashboardLinks.marketplaceJobInfo,
+    getReviewsHref: routes.dashboardLinks.marketplaceJobReviews,
+    isLoading: false, isError: false, hasNextPage: false, isFetchingNextPage: false,
+    fetchNextPage() {}, refetch() {},
+  }));
+  assert.equal(cards[0].reviewsHref, "/dashboard/marketplace/jobs/job-id/reviews?ownerId=owner-id");
 });
 
 test("review pages retain existing profile panels and pagination while using API data", () => {
@@ -108,7 +144,7 @@ test("review pages retain existing profile panels and pagination while using API
     "@/components/molecules/ReviewBreakdown/ReviewBreakdown": { default: () => null },
     "@/features/profiles/components/ProfileSkeleton/ProfileSkeleton": { default: () => null },
     "@/features/materials/components/MaterialReviewModal/MaterialReviewModal": { default: () => null, ReviewModal: () => null },
-    "@/store/authStore": { useStore: (selector) => selector({ currentUser: { _id: "viewer" } }) },
+    "@/store/authStore": { useStore: (selector) => selector({ currentUser: { _id: "viewer" }, isAuthInitialized: true }) },
     "../hooks/useTargetReviews": { useTargetReviews: () => ({ data: current, isPending: false, isError: false, isFetching: false, isPlaceholderData: false, setPage() {} }) },
   }).default;
   current = response("material");

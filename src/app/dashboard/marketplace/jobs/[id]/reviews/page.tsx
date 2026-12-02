@@ -8,14 +8,18 @@ export const metadata = createPageMetadata({"title": "Job Reviews", "description
 
 const DashboardJobReviewsPage = async ({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ ownerId?: string | string[] }>;
 }) => {
   const { id } = await params;
+  const query = await searchParams;
+  const ownerId = typeof query.ownerId === "string" ? query.ownerId.trim() : undefined;
 
   return (
     <DashboardLayout>
-      <JobOwnerReviewsPage jobId={id} />
+      <JobOwnerReviewsPage jobId={id} ownerId={ownerId} />
     </DashboardLayout>
   );
 };

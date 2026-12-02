@@ -1,6 +1,6 @@
 import type { PaymentCheckoutResponse } from "@/lib/helpers/paymentRedirect";
 
-export type CheckoutKind = "job" | "subscription";
+export type CheckoutKind = "job" | "subscription" | "promotion";
 export interface CheckoutConfirmation {
   userId: string;
   kind: CheckoutKind;
@@ -18,7 +18,8 @@ export const parseCheckoutConfirmation = (raw: string | null, kind: CheckoutKind
     const value = raw ? JSON.parse(raw) : null;
     if (!value || !userId || value.userId !== userId || value.kind !== kind) return null;
     if (typeof value.reference !== "string" || typeof value.transactionId !== "string" || typeof value.returnPath !== "string") return null;
-    if (!value.returnPath.startsWith("/dashboard/") || value.returnPath.includes("\\")) return null;
+    if (!value.returnPath.startsWith("/") || value.returnPath.startsWith("//") || value.returnPath.includes("\\")) return null;
+    if (kind !== "promotion" && !value.returnPath.startsWith("/dashboard/")) return null;
     return value;
   } catch { return null; }
 };

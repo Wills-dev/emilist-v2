@@ -73,8 +73,8 @@ export const routes = {
     marketplaceJobs: "/dashboard/marketplace/jobs",
     marketplaceJobInfo: (jobId: string) =>
       `/dashboard/marketplace/jobs/${jobId}`,
-    marketplaceJobReviews: (jobId: string) =>
-      `/dashboard/marketplace/jobs/${jobId}/reviews`,
+    marketplaceJobReviews: (jobId: string, ownerId?: string) =>
+      `/dashboard/marketplace/jobs/${encodeURIComponent(jobId)}/reviews${ownerId ? `?ownerId=${encodeURIComponent(ownerId)}` : ""}`,
     savedJobs: "/dashboard/marketplace/jobs/saved",
     compareJobs: "/dashboard/marketplace/jobs/compare",
     experts: "/dashboard/marketplace/experts",

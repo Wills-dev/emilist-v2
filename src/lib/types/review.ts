@@ -17,6 +17,8 @@ export interface ReviewAuthor {
 }
 
 export interface Review {
+  isHelpful?: boolean;
+  isNotHelpful?: boolean;
   notHelpfulCount?: number;
   _id?: string;
   rating?: number;
@@ -25,4 +27,11 @@ export interface Review {
   helpfulCount?: number;
   helpfulUsers?: string[];
   user?: ReviewAuthor;
+}
+
+export interface ReviewHelpfulness {
+  helpfulCount: number;
+  notHelpfulCount: number;
+  isHelpful: boolean;
+  isNotHelpful: boolean;
 }

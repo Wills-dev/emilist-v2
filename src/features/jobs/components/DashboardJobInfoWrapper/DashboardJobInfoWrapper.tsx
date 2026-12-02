@@ -52,7 +52,7 @@ const DashboardJobInfoWrapper = ({ jobId }: { jobId: string }) => {
               jobId={jobId}
               job={job}
               applyLabel="Apply Now"
-              reviewsHref={routes.dashboardLinks.marketplaceJobReviews(jobId)}
+              reviewsHref={routes.dashboardLinks.marketplaceJobReviews(jobId, job.ownerId)}
               showMilestoneJump
               showDashboardActions
             />
