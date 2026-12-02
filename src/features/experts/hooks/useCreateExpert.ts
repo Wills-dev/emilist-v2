@@ -24,6 +24,7 @@ import { BusinessPayloadType, NewExpertFormType } from "../types";
 import { routes } from "@/lib/helpers/routes";
 import { useExpertTabs } from "./useExpertTabs";
 import { removeNumberCommas } from "@/lib/helpers/formatNumbers";
+import { isBusinessLevel, type BusinessLevel } from "../constants/businessLevels";
 
 export const useCreateExpert = () => {
   const router = useRouter();
@@ -81,6 +82,13 @@ export const useCreateExpert = () => {
     if (pendingFlow !== "register-expert" || !pendingFormData) return;
 
     if (!currentUser) return;
+    const resumed = pendingFormData as unknown as NewExpertFormType;
+    if (!isBusinessLevel(resumed.business?.level)) {
+      useExpertStore.getState().setTab("business-profile");
+      reportFormError("level", "Please select a business level.");
+      clearPendingFlow();
+      return;
+    }
 
     if (businessImages.length === 0) {
       switchTab("profile");
@@ -136,6 +144,7 @@ export const useCreateExpert = () => {
     } = business;
 
     const businessPayload: BusinessPayloadType = {
+      level: business.level as BusinessLevel,
       services,
       coverageArea,
       businessName,

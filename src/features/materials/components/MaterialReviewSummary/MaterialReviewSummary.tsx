@@ -3,50 +3,51 @@
 import CommentWrapper from "@/components/molecules/CommentWrapper/CommentWrapper";
 import RatingSummary from "@/components/molecules/RatingSummary/RatingSummary";
 import ReviewBreakdown from "@/components/molecules/ReviewBreakdown/ReviewBreakdown";
-import { useGetMaterialReviews } from "../../hooks/useGetMaterialReviews";
+import { useState } from "react";
+import { normalizeReview } from "@/lib/helpers/normalizeReview";
+import type { ProductReviewResponse } from "../../types";
 
 const MaterialReviewSummary = ({
-  materialId,
+  data,
   reviewLink,
   variant = "primary",
 }: {
-  materialId: string;
+  data: Pick<ProductReviewResponse, "averageRating" | "numberOfRatings" | "ratingDistribution" | "reviewsData">;
   reviewLink: string;
   variant?: "primary" | "tertiary";
 }) => {
-  const {
-    data: reviews,
-    handleSearch,
-    setSearch,
-    submittedQuery,
-    isFetching,
-  } = useGetMaterialReviews({ materialId, limit: 3 });
+  const [search, setSearch] = useState("");
+  const [submittedQuery, setSubmittedQuery] = useState("");
+  const preview = (data.reviewsData ?? []).slice(0, 3).map(normalizeReview);
+  const reviews = preview.filter((review) =>
+    `${review.comment ?? ""} ${review.user?.fullName ?? ""} ${review.user?.firstName ?? ""} ${review.user?.lastName ?? ""}`
+      .toLowerCase().includes(submittedQuery.toLowerCase()),
+  );
 
   return (
     <div className="max-w-96.75 w-full">
       <div className="space-y-6">
         <ReviewBreakdown
-          totalReviews={reviews?.numberOfRatings ?? 0}
-          reviewBreakdown={reviews?.ratingDistribution}
+          totalReviews={data.numberOfRatings ?? 0}
+          reviewBreakdown={data.ratingDistribution}
         />
         <RatingSummary
           title="Merchant Rating"
-          rating={reviews?.averageRating ?? 0}
+          rating={data.averageRating ?? 0}
           variant={variant}
         />
         <CommentWrapper
           totalComments={
             submittedQuery
-              ? reviews?.reviews?.length ?? 0
-              : reviews?.numberOfRatings ?? 0
+              ? reviews.length
+              : data.numberOfRatings ?? 0
           }
           variant="small"
-          onSubmit={handleSearch}
+          onSubmit={(value = search) => setSubmittedQuery(value.trim())}
           setSearch={setSearch}
           link={reviewLink}
-          reviews={reviews?.reviews ?? []}
+          reviews={reviews}
           sectionVariant={variant}
-          isLoading={isFetching}
         />
       </div>
     </div>

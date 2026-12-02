@@ -6,9 +6,15 @@ import { useRateReviewHelpfulness } from "@/features/materials/hooks/useRateRevi
 const ReviewCommentActions = ({
   variant,
   id,
+  readOnly = false,
+  helpfulCount,
+  notHelpfulCount,
 }: {
   variant: "small" | "large";
   id: string;
+  readOnly?: boolean;
+  helpfulCount?: number;
+  notHelpfulCount?: number;
 }) => {
   const variants = {
     small: "text-xs",
@@ -20,30 +26,34 @@ const ReviewCommentActions = ({
     useRateReviewHelpfulness(id);
 
   return (
-    <div className="flex items-center gap-6">
+    <div className={`flex flex-nowrap items-center ${variant === "small" ? "gap-4" : "gap-4 sm:gap-6"}`}>
       <button
         type="button"
-        onClick={() => rateHelpfulness(true)}
+        onClick={() => { if (!readOnly) rateHelpfulness(true); }}
+        aria-disabled={readOnly}
+        title={readOnly ? "Helpfulness voting is not available for this review type." : undefined}
         disabled={isPending}
         aria-busy={isPending && pendingValue === true}
-        className="flex items-center gap-2 text-[#25C269] disabled:cursor-not-allowed disabled:opacity-50"
+        className="flex shrink-0 items-center gap-1.5 whitespace-nowrap text-[#25C269] disabled:cursor-not-allowed disabled:opacity-50"
       >
         <span className="text-xl">
           <HandIcon />
         </span>
-        <span className={`${styles}`}>Helpful</span>
+        <span className={`${styles}`}>Helpful{helpfulCount !== undefined ? ` (${helpfulCount})` : ""}</span>
       </button>
       <button
         type="button"
-        onClick={() => rateHelpfulness(false)}
+        onClick={() => { if (!readOnly) rateHelpfulness(false); }}
+        aria-disabled={readOnly}
+        title={readOnly ? "Helpfulness voting is not available for this review type." : undefined}
         disabled={isPending}
         aria-busy={isPending && pendingValue === false}
-        className="flex items-center gap-2 text-[#FF5D7A] disabled:cursor-not-allowed disabled:opacity-50"
+        className="flex shrink-0 items-center gap-1.5 whitespace-nowrap text-[#FF5D7A] disabled:cursor-not-allowed disabled:opacity-50"
       >
         <span className="text-xl rotate-180">
           <HandIcon />
         </span>
-        <span className={`${styles}`}>Not Helpful</span>
+        <span className={`${styles}`}>Not Helpful{notHelpfulCount !== undefined ? ` (${notHelpfulCount})` : ""}</span>
       </button>
     </div>
   );

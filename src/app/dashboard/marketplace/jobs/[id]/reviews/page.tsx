@@ -1,6 +1,6 @@
 import { createPageMetadata } from "@/lib/seo/metadata";
 import DashboardLayout from "@/components/templates/DashboardLayout/DashboardLayout";
-import DashboardJobReviews from "@/features/jobs/components/DashboardJobReviews/DashboardJobReviews";
+import JobOwnerReviewsPage from "@/features/reviews/components/JobOwnerReviewsPage";
 
 export const metadata = createPageMetadata({"title": "Job Reviews", "description": "Job Reviews on Emilist.", "index": false});
 
@@ -15,7 +15,7 @@ const DashboardJobReviewsPage = async ({
 
   return (
     <DashboardLayout>
-      <DashboardJobReviews jobId={id} />
+      <JobOwnerReviewsPage jobId={id} />
     </DashboardLayout>
   );
 };

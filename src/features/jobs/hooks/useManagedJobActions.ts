@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { routes } from "@/lib/helpers/routes";
 import { useStore } from "@/store/authStore";
 import { getAcceptedApplicationId } from "../helpers/acceptedApplicationId";
+import { recurringJobAction } from "../helpers/recurringJobAction";
 import { useUpdateApplicationStatus } from "./useUpdateApplicationStatus";
 import { normalizeJobStatus } from "../helpers/manageJobs";
 import { jobActionLabels } from "../helpers/jobManagement";
@@ -16,6 +17,9 @@ export const useManagedJobActions = (job: JobDetailsViewModel | undefined) => {
   const router = useRouter();
   const userId = useStore((state) => state.currentUser?._id);
   const [reviewOwnerOpen, setReviewOwnerOpen] = useState(false);
+  const [convertRecurringOpen, setConvertRecurringOpen] = useState(false);
+  const [recurringMode, setRecurringMode] = useState<"convert" | "renew">("convert");
+  const closeConvertRecurring = () => setConvertRecurringOpen(false);
   const closeOwnerReview = () => setReviewOwnerOpen(false);
   const [milestoneId, setMilestoneId] = useState<string | null>(null);
   const [playbackAction, setPlaybackAction] = useState<"pause" | "resume" | null>(null);
@@ -51,6 +55,13 @@ export const useManagedJobActions = (job: JobDetailsViewModel | undefined) => {
   const closeCompleteMilestone = () => setMilestoneId(null);
   const handleAction = (action: JobAction, selectedMilestoneId?: string) => {
     if (!job) return;
+    if (action === "convert" || action === "renew") {
+      if (userId && userId === job.ownerId && recurringJobAction(job) === action) {
+        setRecurringMode(action);
+        setConvertRecurringOpen(true);
+      }
+      return;
+    }
     if (action === "pause" || action === "resume") {
       if (!playbackMutation.isPending && !changingPlayback.current && canChangePlayback(action)) {
         const applicationId = getAcceptedApplicationId(job);
@@ -78,5 +89,5 @@ export const useManagedJobActions = (job: JobDetailsViewModel | undefined) => {
       toast.info(`${jobActionLabels[action]} is not available yet.`);
     }
   };
-  return { reviewOwnerOpen, closeOwnerReview, handleAction, completionMilestone, closeCompleteMilestone, playbackAction, confirmPlayback, closePlaybackConfirmation, isUpdatingPlayback: playbackMutation.isPending };
+  return { recurringMode, convertRecurringOpen, closeConvertRecurring, reviewOwnerOpen, closeOwnerReview, handleAction, completionMilestone, closeCompleteMilestone, playbackAction, confirmPlayback, closePlaybackConfirmation, isUpdatingPlayback: playbackMutation.isPending };
 };

@@ -15,6 +15,7 @@ import ReviewJobOwnerModal from "../ReviewJobOwnerModal/ReviewJobOwnerModal";
 import JobPaymentModal from "../JobPaymentModal/JobPaymentModal";
 import JobPlaybackConfirmation from "../JobPlaybackConfirmation/JobPlaybackConfirmation";
 import CompleteMilestoneModal from "../CompleteMilestoneModal/CompleteMilestoneModal";
+import ConvertRecurringJobModal from "../ConvertRecurringJobModal/ConvertRecurringJobModal";
 import ModalWrapper from "@/components/atoms/ModalWrapper/ModalWrapper";
 import Button from "@/components/atoms/Button/Button";
 import { jobOwnerReviewAction, removeJobOwnerReviewAction } from "../../helpers/jobOwnerReviewAction";
@@ -281,6 +282,7 @@ export default function ManagedJobInfo({ jobId }: { jobId: string }) {
       onAction={jobActions.handleAction}
     />
     {(queryReview === "review" || (jobActions.reviewOwnerOpen && queryReview !== "already-reviewed")) && <ReviewJobOwnerModal key={`owner-review-${job.id}`} job={job} onClose={closeOwnerReview} />}
+    {jobActions.convertRecurringOpen && <ConvertRecurringJobModal key={`convert-recurring-${job.id}`} job={job} mode={jobActions.recurringMode} onClose={jobActions.closeConvertRecurring} />}
     {queryReview === "already-reviewed" && <ModalWrapper open title="Review Already Submitted" description="You’ve already sent a review for this job owner. Thank you for sharing your experience." onClose={(open) => { if (!open) closeOwnerReview(); }} className="max-w-md!">
       <div className="flex justify-end pt-5"><Button variant="primary" className="h-11" onClick={closeOwnerReview}>Close</Button></div>
     </ModalWrapper>}

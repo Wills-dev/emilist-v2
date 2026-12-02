@@ -18,7 +18,7 @@ import { formatDuration } from "./jobList";
 
 
 const mapListingTarget = (job: FetchAllJobsItemDto) => ({
-  id: job._id, title: job.title,
+  id: job._id, title: job.title, status: job.status,
   ownerId: typeof job.userId === "string" ? job.userId : job.userId?._id,
   isListed: job.isListed, acceptedApplicationId: job.acceptedApplicationId, applications: job.applications,
 });
@@ -237,6 +237,7 @@ export const mapActiveJobRow = (job: JobsByStatusItemDto): ActiveJobRow => ({
 export const mapCompletedJobRow = (
   job: JobsByStatusItemDto,
 ): CompletedJobRow => ({
+  job,
   listing: mapListingTarget(job),
     requiresAttention: job.attention?.requiresAttention === true,
   id: job._id,

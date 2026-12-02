@@ -3,6 +3,7 @@ import { BusinessSlice } from "../types/expert";
 
 export const createBusinessSlice: StateCreator<BusinessSlice> = (set) => ({
   business: {
+    level: "",
     services: [],
     coverageArea: [],
     businessName: "",
@@ -80,6 +81,7 @@ export const createBusinessSlice: StateCreator<BusinessSlice> = (set) => ({
   resetBusiness: () =>
     set({
       business: {
+        level: "",
         services: [],
         coverageArea: [],
         businessName: "",

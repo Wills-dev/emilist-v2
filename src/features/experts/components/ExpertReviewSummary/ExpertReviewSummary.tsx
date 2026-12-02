@@ -50,6 +50,8 @@ const ExpertReviewSummary = ({
             : routes.dashboardLinks.marketplaceExpertReviews(expertId))
         }
         reviews={reviews}
+        canRateHelpfulness={false}
+        emptyDescription="No reviews have been shared for this expert yet."
         sectionVariant={publicPage ? "primary" : "tertiary"}
       />
     </div>

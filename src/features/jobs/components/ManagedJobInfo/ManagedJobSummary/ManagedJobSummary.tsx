@@ -130,7 +130,7 @@ export default function ManagedJobSummary({
               title={inProgress ? "agreed amount" : "budget starts from"}
             />
           )}
-          {optionActions.length > 0 && (!isOwner || inProgress || recurrenceAction === "renew") && (
+          {optionActions.length > 0 && (!isOwner || inProgress || Boolean(recurrenceAction)) && (
             <DropdownMenu.Root>
               <DropdownMenu.Trigger asChild>
                 <button

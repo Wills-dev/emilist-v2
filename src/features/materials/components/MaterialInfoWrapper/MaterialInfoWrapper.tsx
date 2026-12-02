@@ -31,7 +31,7 @@ const MaterialInfoWrapper = ({ materialId }: { materialId: string }) => {
               </div>
               <div className="max-w-87.75 w-full">
                 <MaterialReviewSummary
-                  materialId={materialId}
+                  data={data}
                   reviewLink={routes.dashboardLinks.materialInfoReviews(
                     materialId,
                   )}

@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { isBusinessLevel } from "@/features/experts/constants/businessLevels";
 import { persist } from "zustand/middleware";
 
 import { createProfileSlice } from "./profile.slice";
@@ -58,6 +59,7 @@ export const useExpertStore = create<
       },
       onRehydrateStorage: () => (state) => {
         if (!state) return;
+        state.business.level = isBusinessLevel(state.business.level) ? state.business.level : "";
 
         state.profile = {
           ...state.profile,

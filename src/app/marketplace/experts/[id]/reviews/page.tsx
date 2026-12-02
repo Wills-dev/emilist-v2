@@ -1,7 +1,7 @@
+import TargetReviewsPage from "@/features/reviews/components/TargetReviewsPage";
 import { expertMetadata } from "@/lib/seo/resourceMetadata";
 import MarketplaceBanner from "@/components/molecules/MarketplaceBanner/MarketplaceBanner";
 import MainLayout from "@/components/templates/MainLayout/MainLayout";
-import DashboardExpertReviews from "@/features/experts/components/DashboardExpertReviews/DashboardExpertReviews";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -24,7 +24,7 @@ const PublicExpertReviewsPage = async ({
         type="experts"
         className="bg-linear-to-b from-[#0F6B4B] to-[#215342]"
       />
-      <DashboardExpertReviews expertId={id} publicPage />
+      <TargetReviewsPage type="expert" targetId={id} />
     </MainLayout>
   );
 };

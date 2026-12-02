@@ -13,6 +13,8 @@ import QuestionBtn from "@/components/atoms/QuestionBtn/QuestionBtn";
 import MultiImageInput from "@/components/molecules/MultiImageInput/MultiImageInput";
 
 import { expertServices } from "../../constants";
+import { businessLevelOptions } from "../../constants/businessLevels";
+import type { BusinessLevel } from "../../constants/businessLevels";
 import { countriesAndStates } from "@/lib/constants/countries";
 import { currencies } from "@/lib/constants/currencies";
 import { rateUnits } from "@/lib/constants/rateUnits";
@@ -48,7 +50,7 @@ const BusinessSetup = () => {
         <Checkbox value={useProfileAddress} onChange={handleSameAsProfile} />
         <Label htmlFor="" title="Same details with my profile" />
       </div>
-      <div className="sm:col-span-1 col-span-2">
+      <div className="col-span-2">
         <InputWrapper
           title="Business name"
           name="businessName"
@@ -66,7 +68,7 @@ const BusinessSetup = () => {
           placeholder="2020"
         />
       </div>
-      <div className="col-span-2">
+      <div className="sm:col-span-1 col-span-2">
         <InputWrapper
           title="Number of employees"
           name="numberOfEmployee"
@@ -79,6 +81,16 @@ const BusinessSetup = () => {
           }
           inputMode="numeric"
           placeholder="20"
+        />
+      </div>
+      <div className="col-span-2">
+        <SelectWrapper
+          title="Business level *"
+          name="level"
+          value={business.level ?? ""}
+          onChange={(event) => updateBusiness("level", event.target.value as BusinessLevel)}
+          options={businessLevelOptions}
+          placeholder="Select business level"
         />
       </div>
       <div className="sm:col-span-1 col-span-2">

@@ -2,8 +2,7 @@
 
 import Link from "next/link";
 import { ColumnDef } from "@tanstack/react-table";
-import JobActionsMenu from "../JobActionsMenu/JobActionsMenu";
-import { toast } from "sonner";
+import CompletedJobActions from "./CompletedJobActions";
 
 import StatusBadge from "@/components/atoms/StatusBadge/StatusBadge";
 import { routes } from "@/lib/helpers/routes";
@@ -40,18 +39,6 @@ export const completedJobsColumns: ColumnDef<CompletedJobRow>[] = [
   {
     id: "actions",
     header: "",
-    cell: ({ row }) => (
-      <JobActionsMenu
-          listingJob={row.original.listing}
-        jobTitle={row.original.jobTitle}
-        viewHref={routes.dashboardLinks.jobInfo(row.original.id, "completed")}
-        actions={[
-          {
-            label: "Leave a Review",
-            onSelect: () => toast.info("Leave a Review is coming soon."),
-          },
-        ]}
-      />
-    ),
+    cell: ({ row }) => <CompletedJobActions row={row.original} />,
   },
 ];

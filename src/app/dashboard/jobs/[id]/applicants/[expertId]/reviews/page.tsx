@@ -1,6 +1,7 @@
+import { routes } from "@/lib/helpers/routes";
+import TargetReviewsPage from "@/features/reviews/components/TargetReviewsPage";
 import { createPageMetadata } from "@/lib/seo/metadata";
 import DashboardLayout from "@/components/templates/DashboardLayout/DashboardLayout";
-import ApplicantProfilePage from "@/features/jobs/components/ApplicantProfilePage/ApplicantProfilePage";
 import { resolveManageJobsTab } from "@/features/jobs/helpers/manageJobs";
 
 export const metadata = createPageMetadata({"title": "Applicant Reviews", "description": "Applicant Reviews on Emilist.", "index": false});
@@ -20,12 +21,7 @@ export default async function JobApplicantReviewsPage({
   );
   return (
     <DashboardLayout>
-      <ApplicantProfilePage
-        expertId={expertId}
-        jobId={id}
-        tab={tab}
-        reviewsPage
-      />
+      <TargetReviewsPage type="expert" targetId={expertId} dashboard profileHref={routes.dashboardLinks.jobApplicantInfo(id, expertId, tab)} />
     </DashboardLayout>
   );
 }

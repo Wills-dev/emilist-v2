@@ -34,7 +34,8 @@ export default function PersonProfilePage({
   const publicQuery = params.size ? `?${params}` : "";
   if (dashboard && tab !== "listed") params.set("tab", tab);
   const suffix = params.size ? `?${params}` : "";
-  const base = `${dashboard ? "/dashboard" : ""}/profiles/${kind}/${encodeURIComponent(id)}`;
+  const publicBase = kind === "user" ? `/profile/${encodeURIComponent(id)}` : `/profiles/${kind}/${encodeURIComponent(id)}`;
+  const base = `${dashboard ? "/dashboard" : ""}${publicBase}`;
   const backHref = jobId
     ? dashboard
       ? routes.dashboardLinks.jobInfo(jobId, tab)
@@ -63,7 +64,7 @@ export default function PersonProfilePage({
       profile={profile}
       profileHref={`${base}${suffix}`}
       reviewsHref={`${base}/reviews${suffix}`}
-      shareHref={`/profiles/${kind}/${encodeURIComponent(id)}${publicQuery}`}
+      shareHref={`${publicBase}${publicQuery}`}
       backHref={backHref}
       reviewsPage={reviewsPage}
       dashboard={dashboard}

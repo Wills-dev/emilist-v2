@@ -134,6 +134,8 @@ export const mapJobDetails = (job: JobDetailsDto): JobDetailsViewModel => {
     ...billing,
     canCloseContract: job.disputeSummary?.canCloseContract === true,
     id: job._id,
+    isRecurring: job.isRecurring,
+    recurringJobId: job.recurringJobId,
     applications: job.applications,
     applicationId: job.applicationId,
     acceptedApplicationId: job.acceptedApplicationId,

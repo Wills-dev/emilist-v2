@@ -33,6 +33,7 @@ export const useAddMaterialReview = ({
     mutationFn: (payload: AddMaterialReviewPayload) =>
       addMaterialReview(payload),
     onSuccess: (data, payload) => {
+      void queryClient.invalidateQueries({ queryKey: ["target-reviews", "material"] });
       queryClient.invalidateQueries({
         queryKey: ["materias"],
       });
