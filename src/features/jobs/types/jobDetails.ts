@@ -69,6 +69,8 @@ export interface FetchJobByIdQuery {
 }
 
 export interface JobDetailsViewModel {
+  isRecurring?: boolean;
+  recurringJobId?: string;
   jobUrgency?: string;
   endDate?: string;
   isListed?: boolean;

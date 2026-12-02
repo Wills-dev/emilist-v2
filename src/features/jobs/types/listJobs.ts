@@ -62,6 +62,11 @@ export interface JobListMediaDto {
  * may already return the corresponding create-job fields.
  */
 export interface FetchAllJobsItemDto {
+  hasReviewedJobOwner?: boolean;
+  applicationId?: string;
+  endDate?: string;
+  isRecurring?: boolean;
+  recurringJobId?: string;
   isListed?: boolean;
   acceptedApplicationId?: string | null;
   applications?: JobListApplicationDto[];

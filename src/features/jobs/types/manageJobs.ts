@@ -120,6 +120,7 @@ export interface ActiveJobRow {
 }
 
 export interface CompletedJobRow {
+  job: JobsByStatusItemDto;
   listing?: import("../helpers/jobListingActions").JobListingTarget;
   requiresAttention?: boolean;
   id: string;
